@@ -96,8 +96,39 @@ ctl = (dcOff << 7) | (fanFull << 4) | (flashLed << 3) | (acOff << 2) | 1
 3. Response endianness (query float path).
 4. Whether the broadcast status frame (path B) is emitted unprompted by *this* firmware revision.
 
+## Addendum — OE3KAR captured-log analysis (2025-12)
+
+New source [OE3KAR/R48-3000e3-voltage-control](https://github.com/OE3KAR/R48-3000e3-voltage-control) adds real captured CAN logs (`LOGANALYSIS.md`, `logs/`). **Split verdict: telemetry findings are gold; its setpoint/permanent-save path is unverified junk — do not adopt it.**
+
+### Confirms/extends the integer broadcast telemetry path (path B), on `0x0707F803`
+Byte layout of the unsolicited status frame:
+
+| Byte | Meaning |
+|---|---|
+| 0 | **message type** — `0x01` status · `0x02` beacon · `0x03` extended · `0x04` alarm · `0x11` operational(under load) · `0x12` broadcast/keepalive (~3 s) |
+| 1–2 | **voltage** = `(B1<<8 \| B2) / 1024` |
+| 3 | **status/warning flags** |
+| 4–5 | constant `0x19DC` (6620) — unresolved (current-limit setting? model/cal id?) |
+| 6–7 | **real-time current**, `mA ≈ value / 4` (needs calibration) |
+
+- **Voltage /1024 (not /1022):** clean captures (`0xC000`→48.0, `0xA800`→42.0, `0xE800`→58.0) resolve the earlier /1022-vs-/1024 disagreement in favour of **/1024**.
+- **Current scaling disagreement persists:** OE3KAR `/4` vs anikrooz `×2 mA`. Both need bench calibration.
+
+### First hardware capture of a fault bit (partial progress on the alarm-bitmap GAP)
+Captured live during a voltage collapse: **byte 3 bit 4 (`0x10`) = undervoltage/overload protection active.** This **relocates** the earlier single fault-flag observation (was reported as byte 2) to **byte 3**, and confirms its meaning. Only 1 of 8 bits known — the rest of the bitmap still needs capture. Message-type `0x04` is the dedicated alarm frame.
+
+### ⚠️ Do NOT use OE3KAR's control path
+- Its setpoint command ID `0x108180FE` / `0x108040FE` **failed in their own logs** ("COMMAND FAILED – no voltage change… wrong CAN ID") — different address space from the working telemetry. Keep the verified **float-on-`0x0607FF83`** setpoint path.
+- `PERMANENT.md` EEPROM/save commands (`0x02`/`0x05`/`0x06`/`0xFF`) are explicitly *"commonly used in similar protocols"* **guesses**, untested. Keep the verified offline/permanent `0x24`/`0x19` path.
+- Its "PSU fails at 2.3 A (3.7% of rating)" headline is almost certainly **because the current-limit command never landed** (walk-in/default state), not a real hardware limit. Ignore for `current_max` defaults.
+- **Reconcile-on-hardware:** the ×1024 *voltage* encoding is arithmetically valid (`0xE800`=58 V) but was sent to the wrong ID — whether the true setpoint is float-on-`0x0607FF83` or int×1024-on-another-ID is unresolved.
+
+### Unread input for OEM addressing (#13)
+`whitepapers/Emerson_r483000e3.pdf` (937 KB) may be the actual OEM protocol doc — candidate primary source for the per-unit-addressing reverse-engineering ticket #13.
+
 ## Sources
 
+- https://github.com/OE3KAR/R48-3000e3-voltage-control — `LOGANALYSIS.md`, `PERMANENT.md`, `logs/`, `whitepapers/` (captured-log analysis; telemetry gold, control path unverified)
 - https://github.com/PurpleAlien/R48_Rectifier — `rectifier.py`
 - https://github.com/leodesigner/esphome-emerson-vertiv-r48 · https://github.com/IxioJo/esphome-emerson-vertiv-r48 · https://github.com/Kylevdm/esphome-emerson-vertiv-r48 — `components/emerson_r48/*`
 - https://github.com/anikrooz/Emerson-Vertiv-R48 — `src/VertivPsu.{h,cpp}`
