@@ -1,0 +1,38 @@
+# r48-sniffer.yaml — passive CAN capture tool for #14 (live R48-3000e3 dump).
+# NOT spec/implementation code — a measurement instrument that logs every raw
+# CAN frame as `millis()  CAN_ID  dlc: <hex>` so unknown bits / per-unit IDs /
+# command echoes can be reversed offline. See docs/research/r48-can-protocol.md.
+# Pins match the NodeMCU-32S + MCP2515 dev rig (Kylevdm/esphome-emerson-vertiv-r48).
+esphome:
+  name: r48-sniffer
+
+esp32:
+  board: nodemcu-32s
+  framework:
+    type: esp-idf
+
+logger:
+  level: INFO
+
+spi:
+  - id: McpSpi
+    clk_pin:  GPIO18
+    mosi_pin: GPIO23
+    miso_pin: GPIO19
+
+canbus:
+  - platform: mcp2515
+    id: can
+    spi_id: McpSpi
+    cs_pin: GPIO5
+    use_extended_id: true
+    bit_rate: 125kbps
+    mode: NORMAL       # receives + ACKs; sends nothing (no emerson component)
+    on_frame:          # no can_id filter → logs EVERY frame
+      - then:
+          - lambda: |-
+              char buf[96];
+              int n = snprintf(buf, sizeof(buf), "%lu %08X %d:",
+                               millis(), can_id, (int) data.size());
+              for (auto b : data) { n += snprintf(buf+n, sizeof(buf)-n, " %02X", b); }
+              ESP_LOGI("can", "%s", buf);
