@@ -1,0 +1,16 @@
+# synthetic r48-sim v1 scenario=commit-failsafe profile=default voltage_divisor=1024 current_scale=quarter command_byte_order=little reply_byte_order=big broadcast_unprompted=True broadcast_period_ms=3000 volatile_expiry_ms=30000 reply_id=101679107 ac_limit_expires=True current_range=amps walk_in_ms=6000
+0 event load open
+0 tx 0607FF83 03F0002400005442
+0 tx 0607FF83 03F00019D9CEF73E
+0 tx 0607FF83 03F0002100005C42
+0 tx 0607FF83 03F000224FAF143F
+0 tx 0607FF83 03F0001A00008040
+0 tx 06080783 00F0898000000000
+1000 event ac off
+2000 event ac on
+2000 tx 06000783 01F0000100000000
+2000 rx 060F8003 01F0000142540000
+2000 tx 06000783 01F0000300000000
+2000 rx 060F8003 01F000033EF7CED9
+5000 rx 0707F803 12D4000019DC0000
+5000 event end
