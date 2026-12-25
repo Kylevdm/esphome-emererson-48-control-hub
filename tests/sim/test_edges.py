@@ -10,7 +10,7 @@ class EdgeTest(TestCase):
         # 5.5 A -> 0x3DDA122F when A/62.5*121/100 is rounded to binary32 at each step
         for profile, raw, accepted in [
             (Profile(), 0x3DDA122F, True), (Profile(), 0x3DDA1230, True),
-            (Profile(), 0x3F9AE148, True), (Profile(), 0x3DD00000, False),
+            (Profile(), 0x3F9AE148, True), (Profile(), 0x3DD9ACAF, False),
             (Profile(), 0x3F9B2000, False),
             (Profile(current_range="percent"), 0x3DCCCCCC, True),
             (Profile(current_range="percent"), 0x3DCAC083, False),
