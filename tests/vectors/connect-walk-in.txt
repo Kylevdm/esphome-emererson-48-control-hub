@@ -1,0 +1,17 @@
+# synthetic r48-sim v1 scenario=connect-walk-in profile=default voltage_divisor=1024 current_scale=quarter command_byte_order=little reply_byte_order=big broadcast_unprompted=True broadcast_period_ms=3000 volatile_expiry_ms=30000 reply_id=101679107 ac_limit_expires=True current_range=amps walk_in_ms=6000
+0 event load battery 53.0 0.2
+0 tx 06080783 00F0818000000000
+0 tx 0607FF83 03F000219A995942
+0 tx 0607FF83 03F0003200010000
+0 tx 06080783 00F0018000000000
+3000 rx 0707F803 126CCD0019DC0000
+3000 tx 06000783 01F0000100000000
+3000 rx 060F8003 01F0000141D9999A
+6000 rx 0707F803 12D99A0019DC0000
+6000 tx 06000783 01F0000100000000
+6000 rx 060F8003 01F000014259999A
+6000 event contactor closed
+6000 tx 06000783 01F0000200000000
+6000 rx 060F8003 01F0000240E00010
+9000 rx 0707F803 12D99A0019DC6D60
+9000 event end

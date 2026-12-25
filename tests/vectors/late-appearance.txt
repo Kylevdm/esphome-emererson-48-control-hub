@@ -1,0 +1,8 @@
+# synthetic r48-sim v1 scenario=late-appearance profile=default voltage_divisor=1024 current_scale=quarter command_byte_order=little reply_byte_order=big broadcast_unprompted=True broadcast_period_ms=3000 volatile_expiry_ms=30000 reply_id=101679107 ac_limit_expires=True current_range=amps walk_in_ms=6000
+0 event load open
+0 event appearance_delay 11000
+10000 tx 06000783 01F0000100000000
+11000 tx 06000783 01F0000100000000
+11000 rx 060F8003 01F0000142580000
+14000 rx 0707F803 12D8000019DC0000
+14000 event end

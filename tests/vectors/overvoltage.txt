@@ -1,0 +1,9 @@
+# synthetic r48-sim v1 scenario=overvoltage profile=default voltage_divisor=1024 current_scale=quarter command_byte_order=little reply_byte_order=big broadcast_unprompted=True broadcast_period_ms=3000 volatile_expiry_ms=30000 reply_id=101679107 ac_limit_expires=True current_range=amps walk_in_ms=6000
+0 event load battery 53.0 0.2
+0 event contactor closed
+3000 rx 0707F803 12D8000019DC4E20
+3000 event force_voltage 58.0
+3000 tx 06000783 01F0000100000000
+3000 rx 060F8003 01F0000142680000
+6000 rx 0707F803 12E8000019DC4E20
+6000 event end
